@@ -21,7 +21,7 @@ against the live service · **Needs Windows desktop** = cannot be executed in ei
 | Area | Status | Evidence |
 | --- | --- | --- |
 | TypeScript type safety (main, preload, renderer) | Verified | `npm run typecheck` clean, strict |
-| 222 automated tests | Verified | `npm test` → 15 files, 222 passing |
+| 222 automated tests | Verified | `npm test` → 16 files, 236 passing |
 | Production build | Verified | `npm run build` → renderer bundle + main + self-contained preloads |
 | Renderer layout, dark and light theme, all 7 views | Verified | 17 real Chromium screenshots in `docs/screenshots/` |
 | Consent gate enforced before the shell | Verified | jsdom test + E2E step (blocks navigation until accepted) |

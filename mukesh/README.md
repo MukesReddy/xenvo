@@ -188,7 +188,7 @@ Details in [docs/architecture.md](docs/architecture.md).
 ## Testing
 
 ```
-npm test          → 15 files, 222 tests passing
+npm test          → 16 files, 236 tests passing
 npm run typecheck → clean (strict mode, main + preload + renderer)
 npm run build     → renderer bundle + compiled main/preload
 npm run verify:bundle → every packaged entry point, require and asset resolves

@@ -19,7 +19,7 @@ explicitly and explains why — no result in this document is inferred or assume
 
 ```
 npm run typecheck   →  clean (main + preload + renderer, strict)
-npm test            →  15 files, 222 tests, 222 passed, 0 failed (≈6 s)
+npm test            →  16 files, 236 tests, 236 passed, 0 failed (≈6 s)
 npm run test:e2e    →  real Electron run (see "End-to-end" below); requires a desktop session
 npm run build       →  Vite renderer bundle + tsc main/preload, success
 ```
@@ -42,7 +42,14 @@ npm run build       →  Vite renderer bundle + tsc main/preload, success
 | `test/errors.test.ts` | 6 | Status→code mapping, three provider error shapes, quota upgrade from a 400 body, abort/network classification, provider id tagging. |
 | `test/contract.test.ts` | 9 | Static checks over the IPC surface: unique namespaced channels, no `IPC.*` reference outside the contract, every request channel handled in main, every channel exposed by the preload, every event emitted through the constant (not a raw string), and no raw channel names in the renderer. This suite exists because a raw `'app:navigate'` string had already drifted. |
 | `test/protocol.test.ts` | 7 | The `app://` bundle protocol: scheme privileges, URL construction, correct MIME types, `nosniff`, 404 for missing files/directories, and 403 when a request tries to escape the bundle directory (`..%2f`). |
+| `test/ipc.test.ts` | 14 | The real IPC handlers through a stubbed `ipcMain`: all request channels registered, consent gate on providers and autotype, no credential material in `settings.get`, chat delta/error fan-out to the requesting window, autotype status→done sequence, conversation round-trip, wipe scopes, `https`-only external links, unknown settings keys dropped. |
 | `test/sse.test.ts` | 7 | Single/multi-line data, comment handling, chunk-boundary reassembly, CRLF framing, trailing event without a blank line, empty body, multi-byte characters split across chunks. |
+
+`test/ipc.test.ts` drives the *real* IPC handlers through a stubbed `ipcMain`: every request channel is
+registered, the consent gate blocks provider and autotype work, no credential material crosses the bridge,
+chat deltas and errors reach the requesting window, autotype emits status progress plus one terminal `done`,
+conversation persistence round-trips, wipe scopes and `https`-only external links are enforced, and unknown
+settings keys are dropped instead of written.
 
 ## Bundle verification (no Electron required)
 
