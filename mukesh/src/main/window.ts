@@ -1,10 +1,9 @@
 import { BrowserWindow, shell } from 'electron';
-import path from 'node:path';
 
 export interface MainWindowOptions {
   preloadPath: string;
-  rendererIndex: string;
-  devServerUrl?: string;
+  /** `app://bundle/index.html` in production, or the Vite URL in development. */
+  rendererUrl: string;
   showOnCreate: boolean;
   onCloseRequested: (event: Electron.Event) => void;
 }
@@ -53,20 +52,18 @@ export function createMainWindow(options: MainWindowOptions): BrowserWindow {
     return { action: 'deny' };
   });
 
+  const origin = new URL(options.rendererUrl).origin;
+
   window.webContents.on('will-navigate', (event, url) => {
-    const target = options.devServerUrl ?? `file://${path.resolve(options.rendererIndex)}`;
-    const allowed = options.devServerUrl ? url.startsWith(options.devServerUrl) : url.startsWith('file://');
-    if (!allowed || (options.devServerUrl && !url.startsWith(options.devServerUrl)) || (!options.devServerUrl && !url.startsWith(target))) {
+    // Only the application's own origin may navigate the window. Anything else
+    // is opened in the system browser (links) or simply dropped.
+    if (new URL(url).origin !== origin) {
       event.preventDefault();
       if (/^https?:\/\//i.test(url)) void shell.openExternal(url);
     }
   });
 
-  if (options.devServerUrl) {
-    void window.loadURL(options.devServerUrl);
-  } else {
-    void window.loadFile(options.rendererIndex);
-  }
+  void window.loadURL(options.rendererUrl);
 
   mainWindow = window;
   window.on('closed', () => {

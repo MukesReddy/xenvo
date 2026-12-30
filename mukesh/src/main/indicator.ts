@@ -10,11 +10,11 @@ import type { AutotypeStatus } from '../shared/types';
  */
 export class AutotypeIndicator {
   private window: BrowserWindow | null = null;
-  private readonly htmlPath: string;
+  private readonly pageUrl: string;
   private readonly preloadPath: string;
 
-  constructor(options: { htmlPath: string; preloadPath: string }) {
-    this.htmlPath = options.htmlPath;
+  constructor(options: { pageUrl: string; preloadPath: string }) {
+    this.pageUrl = options.pageUrl;
     this.preloadPath = options.preloadPath;
   }
 
@@ -49,7 +49,7 @@ export class AutotypeIndicator {
     window.setAlwaysOnTop(true, 'screen-saver');
     window.setIgnoreMouseEvents(true);
     window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
-    void window.loadFile(this.htmlPath);
+    void window.loadURL(this.pageUrl);
     return window;
   }
 

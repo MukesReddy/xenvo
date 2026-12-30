@@ -5,6 +5,7 @@
  * by tsc in watch mode so restarts pick up changes.
  */
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 
@@ -62,11 +63,25 @@ async function waitForServer(url, timeoutMs = 30_000) {
 }
 
 const vite = run(npmCommand, ['exec', '--', 'vite', '--port', '5173', '--strictPort'], {}, 'vite');
-run(npmCommand, ['run', 'build:main', '--', '--watch', '--preserveWatchOutput'], {}, 'tsc');
+
+// Main process: one compile so dist/ exists, then watch. Preloads are bundled
+// separately because a sandboxed preload cannot require local modules.
+run(npmCommand, ['exec', '--', 'tsc', '-p', 'tsconfig.main.json'], {}, 'tsc (initial)');
+run(npmCommand, ['exec', '--', 'tsc', '-p', 'tsconfig.main.json', '--watch', '--preserveWatchOutput'], {}, 'tsc');
+run(process.execPath, ['scripts/build-preload.mjs', '--watch'], {}, 'preload');
 
 const ready = await waitForServer('http://localhost:5173');
 if (!ready) {
   console.error('[dev] Vite did not start within 30s.');
+  shutdown(1);
+}
+
+const mainEntry = path.join(root, 'dist/main/index.js');
+for (let attempt = 0; attempt < 120 && !existsSync(mainEntry); attempt += 1) {
+  await new Promise((resolve) => setTimeout(resolve, 250));
+}
+if (!existsSync(mainEntry)) {
+  console.error('[dev] dist/main/index.js was not produced. Fix the TypeScript errors above.');
   shutdown(1);
 }
 

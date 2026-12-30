@@ -19,7 +19,7 @@ explicitly and explains why — no result in this document is inferred or assume
 
 ```
 npm run typecheck   →  clean (main + preload + renderer, strict)
-npm test            →  13 files, 202 tests, 202 passed, 0 failed (≈6 s)
+npm test            →  15 files, 218 tests, 218 passed, 0 failed (≈6 s)
 npm run build       →  Vite renderer bundle + tsc main/preload, success
 ```
 
@@ -39,6 +39,8 @@ npm run build       →  Vite renderer bundle + tsc main/preload, success
 | `test/hotkeys.test.ts` | 9 | Accelerator validation, registration of the default set, duplicate and invalid rejection, rollback when the OS refuses a shortcut, empty entries disabled, Escape hold/release for autotype abort, dispose. |
 | `test/conversations.test.ts` | 10 | Save/get/list ordering, path-traversal id rejection, 400-message pruning, deletion, skipping invalid files, clear-all, owner-only permissions, title derivation. |
 | `test/errors.test.ts` | 6 | Status→code mapping, three provider error shapes, quota upgrade from a 400 body, abort/network classification, provider id tagging. |
+| `test/contract.test.ts` | 9 | Static checks over the IPC surface: unique namespaced channels, no `IPC.*` reference outside the contract, every request channel handled in main, every channel exposed by the preload, every event emitted through the constant (not a raw string), and no raw channel names in the renderer. This suite exists because a raw `'app:navigate'` string had already drifted. |
+| `test/protocol.test.ts` | 7 | The `app://` bundle protocol: scheme privileges, URL construction, correct MIME types, `nosniff`, 404 for missing files/directories, and 403 when a request tries to escape the bundle directory (`..%2f`). |
 | `test/sse.test.ts` | 7 | Single/multi-line data, comment handling, chunk-boundary reassembly, CRLF framing, trailing event without a blank line, empty body, multi-byte characters split across chunks. |
 
 ## Bugs found and fixed by this suite
@@ -54,6 +56,9 @@ The tests were not written to confirm the code; these defects were found because
 | Every view crashed in jsdom with `node.scrollTo is not a function` | Unguarded `scrollTo` call in the chat effect | Feature-detected, falls back to `scrollTop` |
 | Out-of-range interview scores discarded the whole evaluation | Zod bounds rejected the payload | Bounds removed in the schema; the value is clamped in code |
 | `conversations.ts` dragged `electron` into unit tests | Directory helper lived in `paths.ts` | Extracted to `src/main/fsUtils.ts` |
+| **The packaged app would have started with no bridge at all** | The compiled preload emitted `require("../shared/ipc")`, which a sandboxed preload cannot resolve — `window.mukesh` would have been `undefined` | Preloads are now bundled into self-contained CJS by `scripts/build-preload.mjs`, which fails the build if any output requires anything but `electron` |
+| The renderer's ES module build would have been blocked under `file://` (opaque origin) | Production loaded `file://…/index.html` | Production loads `app://bundle/index.html` through a privileged custom scheme with a traversal-proof handler (`src/main/appProtocol.ts`) |
+| Tray “New chat”/“Providers” and the data-wipe notification used raw channel strings that the contract test rejects | Hand-written literals instead of `IPC.*` | Replaced with the constants, and a dead `settings:get` broadcast (no subscriber) was removed |
 
 Two test expectations were also wrong and were corrected after checking the implementation: the typo planner
 types the wrong character before erasing it (the replay, not the raw character list, is the invariant), and the

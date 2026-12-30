@@ -64,7 +64,7 @@ cd mukesh
 npm install
 
 npm run dev        # Vite dev server + Electron with hot reload
-npm test           # 202 unit, integration and UI tests
+npm test           # 218 unit, integration and UI tests
 npm run typecheck  # strict TypeScript across main, preload and renderer
 npm run build      # build renderer (Vite) and main/preload (tsc) into dist/
 npm start          # build, then launch Electron
@@ -161,7 +161,7 @@ Details in [docs/architecture.md](docs/architecture.md).
 ## Testing
 
 ```
-npm test          → 13 files, 202 tests passing
+npm test          → 15 files, 218 tests passing
 npm run typecheck → clean (strict mode, main + preload + renderer)
 npm run build     → renderer bundle + compiled main/preload
 ```

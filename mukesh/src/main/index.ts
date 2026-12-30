@@ -10,6 +10,7 @@ import { createMainWindow, getMainWindow, hideMainWindow, toggleMainWindow } fro
 import { HotkeyManager, type HotkeyAction } from './hotkeys';
 import { AppTray } from './tray';
 import { AutotypeIndicator } from './indicator';
+import { registerAppProtocol, registerAppSchemePrivileges, rendererUrl } from './appProtocol';
 import { broadcastEvent, diagnosticsPayload, registerIpc } from './ipc';
 import { IPC } from '../shared/ipc';
 import type { AppInfo } from '../shared/types';
@@ -23,6 +24,10 @@ let hotkeys: HotkeyManager | null = null;
 let logger: Logger | null = null;
 
 app.setAppUserModelId('com.mukesh.assistant');
+
+// Privileged schemes must be declared before the app becomes ready, and only
+// when the packaged bundle (not the Vite dev server) is being loaded.
+if (!isDev) registerAppSchemePrivileges();
 
 const singleInstance = app.requestSingleInstanceLock();
 if (!singleInstance) {
@@ -105,8 +110,7 @@ async function bootstrap(): Promise<void> {
   const { cipher, osBacked, backend } = resolveCipher(paths.root);
   const preloadPath = path.join(__dirname, '../preload/index.js');
   const indicatorPreload = path.join(__dirname, '../preload/indicator.js');
-  const rendererIndex = path.join(__dirname, '../renderer/index.html');
-  const indicatorHtml = path.join(__dirname, '../renderer/indicator.html');
+  const rendererDirectory = path.join(__dirname, '../renderer');
 
   services = createServices(
     {
@@ -140,13 +144,18 @@ async function bootstrap(): Promise<void> {
     logger,
   );
 
-  indicator = new AutotypeIndicator({ htmlPath: indicatorHtml, preloadPath: indicatorPreload });
+  indicator = new AutotypeIndicator({
+    pageUrl: rendererUrl('indicator.html'),
+    preloadPath: indicatorPreload,
+  });
 
   const options = services.settings.get();
+  const devServerUrl = process.env.MUKESH_DEV_SERVER;
+  if (!devServerUrl) registerAppProtocol(rendererDirectory);
+
   const window = createMainWindow({
     preloadPath,
-    rendererIndex,
-    devServerUrl: process.env.MUKESH_DEV_SERVER,
+    rendererUrl: devServerUrl ?? rendererUrl('index.html'),
     showOnCreate: !options.launchMinimized,
     onCloseRequested: (event) => {
       const settings = services?.settings.get();
@@ -187,12 +196,12 @@ async function bootstrap(): Promise<void> {
     onToggle: () => toggleMainWindow(),
     onNewChat: () => {
       showMainWindowSafely();
-      broadcastEvent('app:navigate', { view: 'chat', newChat: true });
+      broadcastEvent(IPC.appNavigate, { view: 'chat', newChat: true });
     },
     onStopAutotype: () => services?.autotype.stop(),
     onOpenProviders: () => {
       showMainWindowSafely();
-      broadcastEvent('app:navigate', { view: 'providers' });
+      broadcastEvent(IPC.appNavigate, { view: 'providers' });
     },
     onQuit: () => {
       isQuitting = true;
@@ -224,8 +233,8 @@ async function bootstrap(): Promise<void> {
       return target;
     },
     onDataWiped: (scope) => {
-      broadcastEvent('app:data-wiped', { scope });
-      broadcastEvent(IPC.settingsGet, services?.publicSettings());
+      // The renderer re-reads settings and providers in response to this event.
+      broadcastEvent(IPC.appDataWiped, { scope });
     },
   });
 
@@ -264,7 +273,7 @@ function handleHotkey(action: HotkeyAction): void {
       break;
     case 'newChat':
       showMainWindowSafely();
-      broadcastEvent('app:navigate', { view: 'chat', newChat: true });
+      broadcastEvent(IPC.appNavigate, { view: 'chat', newChat: true });
       break;
     case 'autotypePause':
       if (services?.autotypeStatus().state === 'paused') services?.autotype.resume();
