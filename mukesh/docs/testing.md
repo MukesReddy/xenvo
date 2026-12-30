@@ -19,7 +19,8 @@ explicitly and explains why — no result in this document is inferred or assume
 
 ```
 npm run typecheck   →  clean (main + preload + renderer, strict)
-npm test            →  15 files, 218 tests, 218 passed, 0 failed (≈6 s)
+npm test            →  15 files, 222 tests, 222 passed, 0 failed (≈6 s)
+npm run test:e2e    →  real Electron run (see "End-to-end" below); requires a desktop session
 npm run build       →  Vite renderer bundle + tsc main/preload, success
 ```
 
@@ -42,6 +43,25 @@ npm run build       →  Vite renderer bundle + tsc main/preload, success
 | `test/contract.test.ts` | 9 | Static checks over the IPC surface: unique namespaced channels, no `IPC.*` reference outside the contract, every request channel handled in main, every channel exposed by the preload, every event emitted through the constant (not a raw string), and no raw channel names in the renderer. This suite exists because a raw `'app:navigate'` string had already drifted. |
 | `test/protocol.test.ts` | 7 | The `app://` bundle protocol: scheme privileges, URL construction, correct MIME types, `nosniff`, 404 for missing files/directories, and 403 when a request tries to escape the bundle directory (`..%2f`). |
 | `test/sse.test.ts` | 7 | Single/multi-line data, comment handling, chunk-boundary reassembly, CRLF framing, trailing event without a blank line, empty body, multi-byte characters split across chunks. |
+
+## End-to-end (real Electron)
+
+`scripts/e2e-smoke.mjs` (run via `npm run test:e2e`, and by the `windows-latest` workflow) launches the built
+application with Playwright's Electron support and asserts against the running process:
+
+- the window opens, the preload bridge is present and the consent gate blocks navigation until terms, privacy and
+  the autotype rules are accepted;
+- all seven views render;
+- the diagnostics file reports the registered global hotkeys, any conflicts, the tray and the indicator;
+- the Autotype run requires an explicit arm, a second (indicator) window exists while running, and the run stops
+  on request;
+- settings, providers and consent survive a full quit and relaunch from the same data folder;
+- the credential file on disk does not contain the key that was entered;
+- no renderer console errors or uncaught exceptions occur during the whole run.
+
+It writes screenshots to `artifacts/e2e/` and a `results.json` with every check. Where a check depends on the
+host desktop session (tray icon), failures are reported as WARN rather than failing the build, and the distinction
+is visible in the results file.
 
 ## Bugs found and fixed by this suite
 

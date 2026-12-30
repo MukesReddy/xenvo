@@ -122,7 +122,8 @@ async function main() {
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.waitForTimeout(200);
   await shot(page, '02-consent-complete');
-  await page.getByRole('button', { name: 'Finish' }).click();
+  // "Finish" is a substring of "Finish and add a provider", so match exactly.
+  await page.getByRole('button', { name: 'Finish', exact: true }).click();
 
   await page.getByRole('navigation', { name: /main navigation/i }).waitFor({ timeout: 15_000 });
   check('shell renders after consent', true);
