@@ -35,6 +35,7 @@ Windows theme and DPI.
 | `15-about-light.png` | About: runtime details and limitations |
 | `16-chat-narrow.png` | 1000×720 window to check the narrow layout |
 | `17-onboarding-providers.png` | Final onboarding step (connect a provider) |
+| `18-window-minimum.png` | The 940×620 minimum window size |
 
 To regenerate them, see `scripts/` history: the capture used Playwright against `vite preview` with a stub
 `window.mukesh` derived from `src/shared/providers.ts`.

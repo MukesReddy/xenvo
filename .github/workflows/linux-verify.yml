@@ -1,0 +1,94 @@
+name: Linux verification
+
+# A fast, always-available counterpart to the Windows workflow: same build, the
+# full test suite, and the end-to-end test driving the real Electron app inside
+# Xvfb. Produces an AppImage as a bonus cross-platform artifact.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - 'arena/**'
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Ubuntu · build, test, launch
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: mukesh
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: mukesh/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Report toolchain
+        run: |
+          node --version
+          npx electron --version
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit and integration tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Verify the packaged file set
+        run: npm run verify:bundle
+
+      - name: End-to-end test inside Xvfb
+        id: e2e
+        continue-on-error: true
+        run: xvfb-run --auto-servernum --server-args="-screen 0 1440x900x24" npm run test:e2e
+        env:
+          CI: 'true'
+
+      - name: Upload end-to-end results and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mukesh-e2e-linux
+          path: mukesh/artifacts/e2e
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Build AppImage
+        continue-on-error: true
+        run: npx electron-builder --linux AppImage --config electron-builder.yml --publish never
+
+      - name: Upload AppImage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mukesh-linux-appimage
+          path: mukesh/release/*.AppImage
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Fail if the end-to-end run failed
+        if: steps.e2e.outcome == 'failure'
+        run: |
+          echo "::error::The end-to-end test failed. Download the mukesh-e2e-linux artifact for details."
+          exit 1

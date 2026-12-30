@@ -55,7 +55,7 @@ credentials.
 
 ## Screenshots
 
-Seventeen captures of the real renderer: [docs/screenshots](docs/screenshots/README.md).
+Eighteen captures of the real renderer: [docs/screenshots](docs/screenshots/README.md).
 
 [![Chat, dark theme](docs/screenshots/03-chat-dark.png)](docs/screenshots/README.md)
 
@@ -78,6 +78,7 @@ npm test           # 222 unit, integration and UI tests
 npm run test:e2e   # drives the built app and saves screenshots (needs a desktop session)
 npm run typecheck  # strict TypeScript across main, preload and renderer
 npm run build      # build renderer (Vite) and main/preload (tsc) into dist/
+npm run verify:bundle  # check the packaged file set without Electron or Windows
 npm start          # build, then launch Electron
 ```
 
@@ -190,6 +191,7 @@ Details in [docs/architecture.md](docs/architecture.md).
 npm test          → 15 files, 222 tests passing
 npm run typecheck → clean (strict mode, main + preload + renderer)
 npm run build     → renderer bundle + compiled main/preload
+npm run verify:bundle → every packaged entry point, require and asset resolves
 npm run test:e2e  → real Electron run: consent gate, all views, hotkeys, tray,
                     autotype arming, persistence across a restart (+ screenshots)
 ```

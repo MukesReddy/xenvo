@@ -44,6 +44,14 @@ npm run build       →  Vite renderer bundle + tsc main/preload, success
 | `test/protocol.test.ts` | 7 | The `app://` bundle protocol: scheme privileges, URL construction, correct MIME types, `nosniff`, 404 for missing files/directories, and 403 when a request tries to escape the bundle directory (`..%2f`). |
 | `test/sse.test.ts` | 7 | Single/multi-line data, comment handling, chunk-boundary reassembly, CRLF framing, trailing event without a blank line, empty body, multi-byte characters split across chunks. |
 
+## Bundle verification (no Electron required)
+
+`npm run verify:bundle` (`scripts/verify-bundle.mjs`) checks the *packaged* shape of the build: the four entry
+points electron-builder ships, every relative `require` in `dist/main` and `dist/shared` resolving to an emitted
+file, both preloads requiring nothing but `electron`, every asset referenced by the HTML existing, `package.json`
+`main` matching, and every `extraResources`/icon/legal input present. It runs in the Windows workflow before
+packaging.
+
 ## End-to-end (real Electron)
 
 `scripts/e2e-smoke.mjs` (run via `npm run test:e2e`, and by the `windows-latest` workflow) launches the built

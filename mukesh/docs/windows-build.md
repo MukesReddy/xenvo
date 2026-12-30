@@ -11,7 +11,8 @@ The repository contains `.github/workflows/windows.yml`. It runs on `windows-lat
 2. `npm run build`
 3. `npm run test:e2e` — launches the real Electron app and writes screenshots
 4. `npx electron-builder --win --config electron-builder.yml --publish never`
-5. Uploads `mukesh-windows-installers`, `mukesh-windows-unpacked` and `mukesh-e2e-windows` artifacts
+5. Runs `npm run verify:bundle` to prove every packaged entry point, require and asset resolves
+6. Uploads `mukesh-windows-installers`, `mukesh-windows-unpacked` and `mukesh-e2e-windows` artifacts
 
 Trigger it by pushing to a branch, opening a pull request, or by hand:
 
