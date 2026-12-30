@@ -21,10 +21,11 @@ against the live service · **Needs Windows desktop** = cannot be executed in ei
 | Area | Status | Evidence |
 | --- | --- | --- |
 | TypeScript type safety (main, preload, renderer) | Verified | `npm run typecheck` clean, strict |
-| 222 automated tests | Verified | `npm test` → 16 files, 236 passing |
+| 236 automated tests | Verified | `npm test` → 16 files, 236 passing |
+| Packaged file set coherence | Verified | `npm run verify:bundle` → entry points, every relative `require`, self-contained preloads, HTML assets, `package.json main` and `extraResources` inputs resolve |
 | Production build | Verified | `npm run build` → renderer bundle + main + self-contained preloads |
-| Renderer layout, dark and light theme, all 7 views | Verified | 17 real Chromium screenshots in `docs/screenshots/` |
-| Consent gate enforced before the shell | Verified | jsdom test + E2E step (blocks navigation until accepted) |
+| Renderer layout, dark and light theme, all 7 views | Verified | 18 real Chromium screenshots in `docs/screenshots/`; scripted audit at 940/1280/1920 px found no overflow, no clipped text, no unnamed buttons and no unlabelled inputs |
+| Consent gate enforced before the shell | Verified | jsdom test + IPC test (handlers reject before consent) + E2E step (blocks navigation until accepted) |
 | Settings persistence, atomic writes, corrupt-file quarantine | Verified | unit tests + E2E restart check |
 | Credential encryption at rest | Verified (cipher) / Windows DPAPI needs Windows | AES-GCM round-trip, tamper rejection and 0600 tests; DPAPI path is exercised only where `safeStorage` exists |
 | Credentials never reach the renderer | Verified | unit test asserts no secret in any serialised public object; E2E re-checks with a real stored key |
@@ -81,3 +82,9 @@ Windows machine.
 3. Run the installer on a Windows 10 and a Windows 11 desktop and complete the checklist in
    [windows-build.md](windows-build.md#verifying-a-build-on-the-target-machine).
 4. Re-test one live provider per vendor and one real OAuth connection with your own credentials.
+5. **Kick the Windows workflow once a runner is available.** During the build session both workflows were
+   committed and triggered, but GitHub left every job `queued` without allocating a runner (Ubuntu included), so no
+   `.exe` and no Windows end-to-end results exist yet. Trigger it with
+   `gh workflow run windows.yml --ref <branch>` (or *Actions → Windows build and verification → Run workflow*).
+   The job uploads the installers, the unpacked app, the E2E screenshots and a `results.json`; it fails if the
+   end-to-end run fails, and reports tray/hotkey checks as `WARN` when the runner has no interactive desktop.
