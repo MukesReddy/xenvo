@@ -1,0 +1,36 @@
+appId: com.mukesh.assistant
+productName: Mukesh
+copyright: Copyright © 2026 Mukesh Project
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**/*
+  - package.json
+  - "!**/*.map"
+extraResources:
+  - from: docs/legal
+    to: legal
+asar: true
+compression: normal
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  icon: build/icon.ico
+  artifactName: ${productName}-${version}-${arch}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Mukesh
+linux:
+  target:
+    - AppImage
+  category: Utility
+  icon: build/icon.png
+  artifactName: ${name}-${version}.${ext}
