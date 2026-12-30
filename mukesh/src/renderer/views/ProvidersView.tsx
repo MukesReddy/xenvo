@@ -140,6 +140,7 @@ export function ProvidersView(): JSX.Element {
       <div className="col">
         {providers.map((provider) => {
           const entry = catalogue.find((item) => item.kind === provider.kind);
+          const kindLabel = entry?.label ?? provider.kind;
           const oauthState = oauthStates[provider.id];
           const isDefault = settings?.defaultProviderId === provider.id;
           return (
@@ -147,7 +148,7 @@ export function ProvidersView(): JSX.Element {
               <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
                 <StatusDot state={provider.status.state} />
                 <strong style={{ fontSize: 14 }}>{provider.label}</strong>
-                <Badge>{entry?.label ?? provider.kind}</Badge>
+                {kindLabel !== provider.label ? <Badge>{kindLabel}</Badge> : null}
                 <Badge tone={provider.authMethod === 'oauth' ? 'accent' : 'default'}>
                   {provider.authMethod === 'oauth' ? 'OAuth' : 'API key'}
                 </Badge>

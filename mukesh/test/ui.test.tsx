@@ -274,6 +274,12 @@ describe('chat mode', () => {
     expect(await screen.findByText(/What is CAP theorem\?/)).toBeTruthy();
     await waitFor(() => expect(screen.getByText(/Hello from the model/)).toBeTruthy());
     await waitFor(() => expect(savedConversations.length).toBeGreaterThan(0));
+
+    // Regression: a caller-supplied className used to replace the button's own
+    // classes, which stripped the styling from every icon button.
+    const copy = screen.getByRole('button', { name: 'Copy message' });
+    expect(copy.className).toContain('btn--icon');
+    expect(copy.className).toContain('btn--ghost');
   });
 
   it('shows the provider empty state instead of a dead composer when nothing is connected', async () => {
@@ -329,6 +335,15 @@ describe('duel mode', () => {
 });
 
 describe('settings', () => {
+  it('shows global hotkeys in a readable form', async () => {
+    installBridge({ settings: publicSettings({ providers: [publicProvider()] }) });
+    renderApp();
+    fireEvent.click(within(await screen.findByRole('navigation')).getByTitle('Settings'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Global hotkeys' }));
+    const field = (await screen.findByDisplayValue('Ctrl+Shift+M')) as HTMLInputElement;
+    expect(field.title).toBe('CommandOrControl+Shift+M');
+  });
+
   it('switches the theme and applies it to the document', async () => {
     const { getSettings } = installBridge({ settings: publicSettings({ providers: [publicProvider()] }) });
     renderApp();

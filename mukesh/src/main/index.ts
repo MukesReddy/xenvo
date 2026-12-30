@@ -93,7 +93,8 @@ function resolveCipher(root: string): { cipher: Cipher; osBacked: boolean; backe
 }
 
 async function bootstrap(): Promise<void> {
-  const paths = appPaths();
+  // E2E runs and portable installs can redirect all state with one env var.
+  const paths = appPaths(process.env.MUKESH_USER_DATA || undefined);
   logger = new Logger({ directory: ensureDir(paths.logs), level: 'info' });
   logger.info('starting Mukesh', {
     version: app.getVersion(),
@@ -144,10 +145,15 @@ async function bootstrap(): Promise<void> {
     logger,
   );
 
-  indicator = new AutotypeIndicator({
-    pageUrl: rendererUrl('indicator.html'),
-    preloadPath: indicatorPreload,
-  });
+  try {
+    indicator = new AutotypeIndicator({
+      pageUrl: rendererUrl('indicator.html'),
+      preloadPath: indicatorPreload,
+    });
+  } catch (error) {
+    logger?.warn('autotype indicator unavailable', { message: (error as Error).message });
+    indicator = null;
+  }
 
   const options = services.settings.get();
   const devServerUrl = process.env.MUKESH_DEV_SERVER;
@@ -191,7 +197,7 @@ async function bootstrap(): Promise<void> {
   const iconPath = app.isPackaged
     ? path.join(process.resourcesPath, 'icon.png')
     : path.join(__dirname, '../../build/icon.png');
-  tray = new AppTray({
+  const trayOptions = {
     iconPath,
     onToggle: () => toggleMainWindow(),
     onNewChat: () => {
@@ -207,7 +213,16 @@ async function bootstrap(): Promise<void> {
       isQuitting = true;
       app.quit();
     },
-  });
+  };
+
+  try {
+    tray = new AppTray(trayOptions);
+  } catch (error) {
+    // A locked-down desktop session may refuse to create a tray icon. The app
+    // still works; the window behaviour simply degrades to normal taskbar use.
+    logger?.warn('tray icon unavailable', { message: (error as Error).message });
+    tray = null;
+  }
 
   registerIpc({
     services,
@@ -223,11 +238,21 @@ async function bootstrap(): Promise<void> {
     },
     writeDiagnostics: async () => {
       const target = path.join(paths.root, `diagnostics-${Date.now()}.json`);
-      const payload = diagnosticsPayload(services as Services, buildAppInfo(services as Services, {
-        osBacked,
-        backend,
-        logPath: logger?.filePath ?? paths.logs,
-      }));
+      const payload = diagnosticsPayload(
+        services as Services,
+        buildAppInfo(services as Services, {
+          osBacked,
+          backend,
+          logPath: logger?.filePath ?? paths.logs,
+        }),
+        {
+          hotkeysRegistered: hotkeys?.activeAccelerators() ?? [],
+          hotkeyConflicts: hotkeys?.conflictCount ?? 0,
+          trayCreated: Boolean(tray),
+          indicatorCreated: Boolean(indicator),
+          windows: BrowserWindow.getAllWindows().length,
+        },
+      );
       fs.writeFileSync(target, payload, { mode: 0o600 });
       shell.showItemInFolder(target);
       return target;

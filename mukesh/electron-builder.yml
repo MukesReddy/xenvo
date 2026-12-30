@@ -11,6 +11,10 @@ files:
 extraResources:
   - from: docs/legal
     to: legal
+  # The tray loads this file at runtime; without it the packaged app would show
+  # an empty tray slot.
+  - from: build/icon.png
+    to: icon.png
 asar: true
 compression: normal
 win:
@@ -21,6 +25,8 @@ win:
       arch: [x64]
   icon: build/icon.ico
   artifactName: ${productName}-${version}-${arch}.${ext}
+  # No elevation: the app is a normal per-user desktop program.
+  requestedExecutionLevel: asInvoker
 nsis:
   oneClick: false
   perMachine: false
@@ -28,6 +34,13 @@ nsis:
   createDesktopShortcut: true
   createStartMenuShortcut: true
   shortcutName: Mukesh
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  # Uninstalling must not silently destroy the user's conversations.
+  deleteAppDataOnUninstall: false
+portable:
+  artifactName: ${productName}-${version}-${arch}-portable.${ext}
 linux:
   target:
     - AppImage

@@ -62,10 +62,13 @@ export function Button({
 export function IconButton({
   icon,
   label,
+  className,
   ...rest
 }: Omit<ButtonProps, 'children' | 'icon'> & { icon: IconName; label: string }) {
+  // `className` must be merged before the spread, otherwise a caller-supplied
+  // class would replace the button classes and strip the styling entirely.
   return (
-    <button type="button" className={`btn btn--ghost btn--icon ${rest.className ?? ''}`} aria-label={label} title={label} {...rest}>
+    <button type="button" {...rest} className={`btn btn--ghost btn--icon ${className ?? ''}`} aria-label={label} title={label}>
       <Icon name={icon} size={16} />
     </button>
   );

@@ -15,3 +15,6 @@ oauth_*.json
 credentials.enc.json
 .env
 .env.*
+
+# E2E screenshots and diagnostics (generated on a desktop machine)
+artifacts/

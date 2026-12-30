@@ -473,11 +473,20 @@ function parseHotkeys(value: unknown): HotkeyConfig {
   return result;
 }
 
-export function diagnosticsPayload(services: Services, info: AppInfo): string {
+export interface RuntimeSnapshot {
+  hotkeysRegistered: string[];
+  hotkeyConflicts: number;
+  trayCreated: boolean;
+  indicatorCreated: boolean;
+  windows: number;
+}
+
+export function diagnosticsPayload(services: Services, info: AppInfo, runtime?: RuntimeSnapshot): string {
   return JSON.stringify(
     {
       generatedAt: new Date().toISOString(),
       app: info,
+      runtime: runtime ?? null,
       settings: services.publicSettings(),
       credentialStore: services.credentials.toDiagnosticsJSON(),
       paths: services.paths,

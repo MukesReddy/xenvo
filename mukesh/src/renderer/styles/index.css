@@ -16,8 +16,8 @@
   --border: #242a38;
   --border-strong: #313a4d;
   --text: #e8ebf2;
-  --text-muted: #99a3b5;
-  --text-faint: #6c7789;
+  --text-muted: #a3adbf;
+  --text-faint: #7c8798;
 
   --accent: #14b8a6;
   --accent-soft: rgba(20, 184, 166, 0.14);
@@ -66,8 +66,8 @@
   --border: #dde1ea;
   --border-strong: #c6ccda;
   --text: #141821;
-  --text-muted: #5a6478;
-  --text-faint: #8992a3;
+  --text-muted: #4c566b;
+  --text-faint: #667085;
   --accent-contrast: #ffffff;
   --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
   --shadow: 0 12px 28px rgba(16, 24, 40, 0.1);
@@ -335,7 +335,7 @@ select {
 }
 
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.62;
   cursor: not-allowed;
 }
 

@@ -11,7 +11,13 @@ import {
   TextInput,
   Toggle,
 } from '../components/ui';
-import { HOTKEY_ACTIONS, HOTKEY_LABELS, validateAccelerator, DEFAULT_HOTKEYS } from '../../shared/settings';
+import {
+  HOTKEY_ACTIONS,
+  HOTKEY_LABELS,
+  validateAccelerator,
+  formatAccelerator,
+  DEFAULT_HOTKEYS,
+} from '../../shared/settings';
 import { PRIVACY_SECTIONS, PRIVACY_VERSION, TERMS_SECTIONS, TERMS_VERSION } from '../../shared/legal';
 import type { HotkeyConfig, ThemeMode } from '../../shared/types';
 
@@ -178,7 +184,9 @@ export function SettingsView(): JSX.Element {
             <div className="hairline" />
             <Alert tone="default" icon="info">
               <span className="small">
-                The global shortcut <span className="kbd">{settings.hotkeys.toggleWindow}</span> shows or hides the window
+                The global shortcut{' '}
+                <span className="kbd">{formatAccelerator(settings.hotkeys.toggleWindow, info?.platform)}</span> shows or hides
+                the window
                 from anywhere.
               </span>
             </Alert>
@@ -197,6 +205,7 @@ export function SettingsView(): JSX.Element {
               <HotkeyField
                 key={action}
                 action={action}
+                platform={info?.platform}
                 value={hotkeys[action]}
                 onChange={(value) => setHotkeys((current) => ({ ...current, [action]: value }))}
               />
@@ -473,10 +482,12 @@ function acceleratorFromEvent(event: KeyboardEvent<HTMLInputElement>): string | 
 function HotkeyField({
   action,
   value,
+  platform,
   onChange,
 }: {
   action: keyof HotkeyConfig;
   value: string;
+  platform?: string;
   onChange: (value: string) => void;
 }) {
   const [recording, setRecording] = useState(false);
@@ -492,7 +503,8 @@ function HotkeyField({
         <TextInput
           id={`hotkey-${action}`}
           readOnly
-          value={recording ? 'Press the combination…' : value || 'Not set'}
+          title={value || undefined}
+          value={recording ? 'Press the combination…' : formatAccelerator(value, platform)}
           onFocus={() => setRecording(true)}
           onBlur={() => setRecording(false)}
           onKeyDown={(event) => {

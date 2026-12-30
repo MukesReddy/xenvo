@@ -111,3 +111,45 @@ export const DEFAULT_SETTINGS: Settings = {
   providers: [],
   hasSeenTour: false,
 };
+
+/**
+ * Renders an Electron accelerator the way a user expects to read it
+ * (`CommandOrControl+Shift+M` → `Ctrl+Shift+M` on Windows/Linux, `⌘⇧M` on macOS)
+ * without changing the stored value.
+ */
+export function formatAccelerator(accelerator: string, platform: NodeJS.Platform | string = 'win32'): string {
+  if (!accelerator) return 'Not set';
+  const isMac = platform === 'darwin';
+  const tokens = accelerator.split('+').filter(Boolean);
+  if (tokens.length === 0) return 'Not set';
+  const parts = tokens.map((token) => {
+    switch (token.toLowerCase()) {
+      case 'commandorcontrol':
+      case 'cmdorctrl':
+        return isMac ? '⌘' : 'Ctrl';
+      case 'control':
+      case 'ctrl':
+        return isMac ? '⌃' : 'Ctrl';
+      case 'command':
+      case 'cmd':
+      case 'super':
+      case 'meta':
+        return isMac ? '⌘' : 'Win';
+      case 'alt':
+      case 'option':
+        return isMac ? '⌥' : 'Alt';
+      case 'shift':
+        return isMac ? '⇧' : 'Shift';
+      case 'escape':
+      case 'esc':
+        return 'Esc';
+      case 'space':
+        return 'Space';
+      case 'plus':
+        return '+';
+      default:
+        return token.length === 1 ? token.toUpperCase() : token;
+    }
+  });
+  return isMac ? parts.join('') : parts.join('+');
+}

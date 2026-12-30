@@ -13,7 +13,10 @@ export interface GlobalShortcutLike {
 export interface HotkeyManagerDeps {
   globalShortcut: GlobalShortcutLike;
   onAction: (action: HotkeyAction) => void;
-  logger?: { warn: (message: string, meta?: Record<string, unknown>) => void; info: (message: string) => void };
+  logger?: {
+    warn: (message: string, meta?: Record<string, unknown>) => void;
+    info: (message: string, meta?: Record<string, unknown>) => void;
+  };
 }
 
 /**
@@ -25,6 +28,7 @@ export class HotkeyManager {
   private readonly deps: HotkeyManagerDeps;
   private current: HotkeyConfig | null = null;
   private abortAccelerator: string | null = null;
+  private lastConflicts: HotkeyRegistrationResult['conflicts'] = [];
 
   constructor(deps: HotkeyManagerDeps) {
     this.deps = deps;
@@ -32,6 +36,16 @@ export class HotkeyManager {
 
   get registered(): HotkeyConfig | null {
     return this.current;
+  }
+
+  /** Accelerators currently held by the OS, for diagnostics and E2E checks. */
+  activeAccelerators(): string[] {
+    if (!this.current) return [];
+    return Object.values(this.current).filter((value): value is string => Boolean(value));
+  }
+
+  get conflictCount(): number {
+    return this.lastConflicts.length;
   }
 
   apply(config: HotkeyConfig): HotkeyRegistrationResult {
@@ -59,7 +73,10 @@ export class HotkeyManager {
       seen.set(key, action);
     }
 
-    if (conflicts.length > 0) return { hotkeys: this.current ?? config, conflicts };
+    if (conflicts.length > 0) {
+      this.lastConflicts = conflicts;
+      return { hotkeys: this.current ?? config, conflicts };
+    }
 
     const previous = this.current;
     this.unregisterManaged();
@@ -102,11 +119,13 @@ export class HotkeyManager {
         }
         this.current = previous;
       }
+      this.lastConflicts = failed;
       return { hotkeys: previous ?? config, conflicts: failed };
     }
 
     this.current = config;
-    this.deps.logger?.info('global hotkeys registered');
+    this.lastConflicts = [];
+    this.deps.logger?.info('global hotkeys registered', { count: this.activeAccelerators().length });
     return { hotkeys: config, conflicts: [] };
   }
 

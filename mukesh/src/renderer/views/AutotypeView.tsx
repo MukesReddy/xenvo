@@ -3,6 +3,7 @@ import { useApp } from '../state/store';
 import { Alert, Badge, Button, Field, ProgressBar, TextArea } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { effectiveCps, estimateDurationMs, planKeystrokes, MAX_AUTOTYPE_LENGTH } from '../../shared/autotypePlan';
+import { formatAccelerator } from '../../shared/settings';
 import type { AutotypeEvent, AutotypePreferences, AutotypeStatus } from '../../shared/types';
 
 const BLOCKED_SOFTWARE =
@@ -248,8 +249,8 @@ export function AutotypeView(): JSX.Element {
             label={`${status?.progress ?? 0} of ${status?.total ?? 0} characters`}
           />
           <span className="small faint">
-            The indicator window is visible in the corner of your screen. Esc and {settings?.hotkeys.autotypeStop} both
-            stop immediately.
+            The indicator window is visible in the corner of your screen. Esc and{' '}
+            {formatAccelerator(settings?.hotkeys.autotypeStop ?? '', info?.platform ?? 'win32')} both stop immediately.
           </span>
         </div>
       ) : null}

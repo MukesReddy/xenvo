@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { HotkeyManager, type GlobalShortcutLike } from '../src/main/hotkeys';
-import { DEFAULT_HOTKEYS, validateAccelerator } from '../src/shared/settings';
+import { DEFAULT_HOTKEYS, formatAccelerator, validateAccelerator } from '../src/shared/settings';
 import type { HotkeyConfig } from '../src/shared/types';
 
 class FakeShortcut implements GlobalShortcutLike {
@@ -120,5 +120,24 @@ describe('HotkeyManager', () => {
     instance.holdAbort(() => undefined);
     instance.dispose();
     expect(shortcut.registered.size).toBe(0);
+  });
+});
+
+describe('accelerator display', () => {
+  it('renders Windows-friendly labels', () => {
+    expect(formatAccelerator('CommandOrControl+Shift+M', 'win32')).toBe('Ctrl+Shift+M');
+    expect(formatAccelerator('Control+Alt+X', 'linux')).toBe('Ctrl+Alt+X');
+    expect(formatAccelerator('Alt+F4', 'win32')).toBe('Alt+F4');
+    expect(formatAccelerator('', 'win32')).toBe('Not set');
+  });
+
+  it('renders macOS symbols', () => {
+    expect(formatAccelerator('CommandOrControl+Shift+M', 'darwin')).toBe('⌘⇧M');
+    expect(formatAccelerator('Alt+Space', 'darwin')).toBe('⌥Space');
+  });
+
+  it('keeps function keys and single letters readable', () => {
+    expect(formatAccelerator('Control+F9', 'win32')).toBe('Ctrl+F9');
+    expect(formatAccelerator('Control+m', 'win32')).toBe('Ctrl+M');
   });
 });
