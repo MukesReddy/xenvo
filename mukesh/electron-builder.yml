@@ -1,0 +1,49 @@
+appId: com.mukesh.assistant
+productName: Mukesh
+copyright: Copyright © 2026 Mukesh Project
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**/*
+  - package.json
+  - "!**/*.map"
+extraResources:
+  - from: docs/legal
+    to: legal
+  # The tray loads this file at runtime; without it the packaged app would show
+  # an empty tray slot.
+  - from: build/icon.png
+    to: icon.png
+asar: true
+compression: normal
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  icon: build/icon.ico
+  artifactName: ${productName}-${version}-${arch}.${ext}
+  # No elevation: the app is a normal per-user desktop program.
+  requestedExecutionLevel: asInvoker
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Mukesh
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  # Uninstalling must not silently destroy the user's conversations.
+  deleteAppDataOnUninstall: false
+portable:
+  artifactName: ${productName}-${version}-${arch}-portable.${ext}
+linux:
+  target:
+    - AppImage
+  category: Utility
+  icon: build/icon.png
+  artifactName: ${name}-${version}.${ext}

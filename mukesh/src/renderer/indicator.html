@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src data:"
+    />
+    <title>Mukesh is typing</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: transparent;
+        font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      .card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 6px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(13, 16, 22, 0.94);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+        color: #e8ebf2;
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #14b8a6;
+        box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.7);
+        animation: pulse 1.6s infinite;
+        flex: 0 0 auto;
+      }
+      .dot[data-state='paused'] {
+        background: #f59e0b;
+      }
+      .dot[data-state='blocked'],
+      .dot[data-state='cancelled'] {
+        background: #ef4444;
+      }
+      @keyframes pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.55);
+        }
+        70% {
+          box-shadow: 0 0 0 10px rgba(20, 184, 166, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(20, 184, 166, 0);
+        }
+      }
+      .text {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .title {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+      }
+      .sub {
+        font-size: 11px;
+        color: #9aa3b2;
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .bar {
+        margin-top: 7px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        overflow: hidden;
+      }
+      .bar > span {
+        display: block;
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #14b8a6, #7c5cff);
+        transition: width 160ms linear;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="dot" id="dot"></div>
+      <div class="text">
+        <div class="title" id="title">Mukesh is typing…</div>
+        <div class="sub" id="sub">Press Esc or Ctrl+Alt+X to stop</div>
+        <div class="bar"><span id="fill"></span></div>
+      </div>
+    </div>
+    <script type="module" src="./indicator.tsx"></script>
+  </body>
+</html>
